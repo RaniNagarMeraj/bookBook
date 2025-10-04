@@ -1,0 +1,112 @@
+{% extends 'store/main.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+  body {
+    background-color: #f0f8ff; /* Light blue background */
+  }
+  .slider-container {
+    position: relative;
+    width: 300px; /* container width */
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .slider-track {
+    display: flex;
+    transition: transform 0.3s ease;
+    will-change: transform;
+  }
+  .slider-track img {
+    flex-shrink: 0;
+    width: 300px;
+    height: 200px;
+    object-fit: contain;
+    border-radius: 5px;
+  }
+  .slider-button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0,0,0,0.5);
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    width: 30px;
+    height: 50px;
+    opacity: 0.7;
+  }
+  .slider-button:hover {
+    opacity: 1;
+  }
+  #prev-btn { left: 0; }
+  #next-btn { right: 0; }
+</style>
+
+<h2>{{ product.name }}</h2>
+
+<div class="slider-container">
+  <button id="prev-btn" class="slider-button">&#10094;</button>
+  <div class="slider-track" id="slider-track">
+    <img src="{{ product.imageURL }}" alt="{{ product.name }}">
+    {% for img in related_images %}
+      <img src="{{ img.image.url }}" alt="Related Image {{ forloop.counter }}">
+    {% endfor %}
+  </div>
+  <button id="next-btn" class="slider-button">&#10095;</button>
+</div>
+
+<p><strong>Publisher:</strong> {{ product.publisher }}</p>
+<p><strong>Author:</strong> {{ product.author }}</p>
+<p><strong>Year:</strong> {{ product.year }}</p>
+<p><strong>Description:</strong> {{ product.description }}</p>
+<p><strong>Price:</strong> ${{ product.price }}</p>
+
+<hr>
+<h4>Send a message about this book</h4>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit" class="btn btn-primary">Send Message</button>
+</form>
+
+{% for msg in messages %}
+  <div style="border:1px solid #ddd; padding:10px; margin-bottom:10px;">
+    {% if msg.user %}
+      <strong>{{ msg.user.username }}</strong>
+    {% else %}
+      <strong>Guest</strong>
+    {% endif %}
+    <small>{{ msg.created_at|date:"M d, Y H:i" }}</small>
+    <p>{{ msg.message }}</p>
+  </div>
+{% empty %}
+  <p>No messages yet. Be the first to ask a question!</p>
+{% endfor %}
+
+<script>
+  const track = document.getElementById('slider-track');
+  const slides = track.children;
+  const totalSlides = slides.length;
+  let currentIndex = 0;
+
+  function updateSlidePosition() {
+    const width = slides[0].clientWidth;
+    track.style.transform = `translateX(${-width * currentIndex}px)`;
+  }
+
+  document.getElementById('prev-btn').addEventListener('click', () => {
+    currentIndex = (currentIndex === 0) ? totalSlides - 1 : currentIndex - 1;
+    updateSlidePosition();
+  });
+
+  document.getElementById('next-btn').addEventListener('click', () => {
+    currentIndex = (currentIndex === totalSlides - 1) ? 0 : currentIndex + 1;
+    updateSlidePosition();
+  });
+
+  window.addEventListener('resize', updateSlidePosition);
+</script>
+
+{% endblock %}
